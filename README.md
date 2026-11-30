@@ -314,11 +314,9 @@ The error context file includes:
 - Migration specs are generally safe to version control (only resource IDs)
 - Review for any resource IDs that might be considered sensitive
 
-## Contributing
+## Security and contributing
 
-Contributions are welcome!
-
-This project uses [conventional commits](https://www.conventionalcommits.org/). Please make sure all your merge request titles follow these specifications.
+Report vulnerabilities as described in [SECURITY.md](https://github.com/udondan/cfn-teleport/blob/main/SECURITY.md). Contributions are welcome: [CONTRIBUTING.md](https://github.com/udondan/cfn-teleport/blob/main/CONTRIBUTING.md) describes the setup, the tests and the rules for commits and pull request titles.
 
 ## Disclaimer
 
