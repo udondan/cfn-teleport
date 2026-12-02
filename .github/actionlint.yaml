@@ -1,0 +1,5 @@
+paths:
+  .github/workflows/test.yml:
+    ignore:
+      # $/ calls a workflow of this repository at the same commit; zizmor requires it, actionlint does not know it yet.
+      - 'reusable workflow call "\$/\.github/workflows/codeql\.yml"'
