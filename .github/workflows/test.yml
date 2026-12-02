@@ -427,6 +427,8 @@ jobs:
       contents: read
       pull-requests: read # paths-filter lists the PR's files via the API
     outputs:
+      codeql-actions: ${{ steps.filter.outputs.codeql-actions }}
+      codeql-rust: ${{ steps.filter.outputs.codeql-rust }}
       code: ${{ steps.filter.outputs.code }}
     steps:
       - name: Check turn
@@ -437,6 +439,19 @@ jobs:
         id: filter
         with:
           filters: |
+            codeql-actions:
+              - .github/workflows/**
+              - .github/actions/**
+              - .github/workflows/codeql.yml
+              - .github/scripts/check-codeql-results.sh
+            codeql-rust:
+              - '**/*.rs'
+              - Cargo.toml
+              - Cargo.lock
+              - build.rs
+              - .cargo/**
+              - .github/workflows/codeql.yml
+              - .github/scripts/check-codeql-results.sh
             code:
               - src/**
               - tests/**
@@ -1764,13 +1779,31 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }} # zizmor checks the actions online
 
+  # Each analysis only runs if its files changed. Skipped if boarding-gate or changes failed or was
+  # cancelled; the required job fails on those anyway.
+  codeql:
+    needs: [boarding-gate, changes]
+    if: >-
+      ${{ !cancelled()
+      && needs.boarding-gate.result != 'failure' && needs.boarding-gate.result != 'cancelled'
+      && needs.changes.result != 'failure' && needs.changes.result != 'cancelled' }}
+    uses: $/.github/workflows/codeql.yml
+    with:
+      actions: ${{ needs.changes.result == 'skipped' || needs.changes.outputs.codeql-actions == 'true' }}
+      rust: ${{ needs.changes.result == 'skipped' || needs.changes.outputs.codeql-rust == 'true' }}
+    permissions:
+      contents: read
+      security-events: write # upload the results
+
   # The only required status check. Every job must have run and succeeded:
   # a skipped job (for example after a failed prepare-stacks or boarding-gate)
   # must never let a PR become mergeable, least of all through automerge.
   # Only coverage may be skipped: it is skipped when build didn't succeed, and
   # build fails this job then anyway. changes is skipped outside of pull
   # requests. If changes found no code change, the build and AWS test jobs may
-  # be skipped too.
+  # be skipped too. codeql is only skipped when boarding-gate or changes failed,
+  # which fails this job anyway; its analyses skip themselves when their files
+  # didn't change.
   # The only test check the ruleset requires.
   required:
     if: always()
@@ -1790,6 +1823,7 @@ jobs:
       - test-template-io
       - test-windows
       - verify-state
+      - codeql
     steps:
       - name: Check that all jobs succeeded
         env:
@@ -1800,7 +1834,7 @@ jobs:
           failed=$(echo "$RESULTS" | jq -r --arg nocode "$NO_CODE" '
             to_entries[]
             | select(.value.result != "success")
-            | select(.value.result == "skipped" and ((.key | IN("coverage", "changes")) or ($nocode == "true" and (.key | IN("boarding-gate", "actions", "qlty") | not))) | not)
+            | select(.value.result == "skipped" and ((.key | IN("coverage", "changes", "codeql")) or ($nocode == "true" and (.key | IN("boarding-gate", "actions", "qlty") | not))) | not)
             | "\(.key): \(.value.result)"')
           if [ -n "$failed" ]; then
             if [ "$FORK" = true ]; then
