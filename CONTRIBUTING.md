@@ -56,7 +56,7 @@ CI runs the AWS tests in its own account, one run at a time. Pull requests from 
 
 On pull requests, the build and AWS test jobs only run if the pull request changes `src/`, `tests/`, `test/`, `Cargo.toml`, `Cargo.lock`, `build.rs`, `.cargo/`, the `Makefile`, `codecov.yml` or `.github/workflows/test.yml`. When the build or the tests start to depend on another file, add it to the `changes` filter in `test.yml`. CI also builds the Windows binary and checks its metadata, and runs actionlint, zizmor and qlty, which fails on new code smells compared to main.
 
-CodeQL (`.github/workflows/codeql.yml`) runs from the Test workflow, one analysis per language, each only when its `codeql-<language>` filter matches. The `required` job covers it: an analysis fails on an alert of severity `error` or of security severity high or above.
+CodeQL (`.github/workflows/codeql.yml`) runs from the Test workflow, one analysis per language, each only when its `codeql-<language>` filter matches. The `required` job covers it: an analysis fails on an open alert of severity `error` or of security severity high or above. Fix such an alert, or dismiss a false positive on GitHub with its reason (for example "used in tests"): a dismissed alert no longer blocks.
 
 `src/supported_resource_types.rs` lists the resource types that CloudFormation can import. It is generated: the workflow `index-supported-resource-types.yml` updates it every day with a pull request. Do not edit it by hand.
 

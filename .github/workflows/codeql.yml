@@ -40,13 +40,17 @@ jobs:
           build-mode: none
 
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        id: analyze
         with:
           category: /language:actions
           output: ${{ runner.temp }}/codeql-results
 
       # The analysis succeeds whatever it finds, so fail on the alerts that block the merge here.
       - name: Check results
-        run: .github/scripts/check-codeql-results.sh "$RUNNER_TEMP/codeql-results"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SARIF_ID: ${{ steps.analyze.outputs.sarif-id }}
+        run: .github/scripts/check-codeql-results.sh "$RUNNER_TEMP/codeql-results" /language:actions
 
   rust:
     name: Analyze (rust)
@@ -66,10 +70,14 @@ jobs:
           build-mode: none
 
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        id: analyze
         with:
           category: /language:rust
           output: ${{ runner.temp }}/codeql-results
 
       # The analysis succeeds whatever it finds, so fail on the alerts that block the merge here.
       - name: Check results
-        run: .github/scripts/check-codeql-results.sh "$RUNNER_TEMP/codeql-results"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SARIF_ID: ${{ steps.analyze.outputs.sarif-id }}
+        run: .github/scripts/check-codeql-results.sh "$RUNNER_TEMP/codeql-results" /language:rust
