@@ -242,7 +242,7 @@ jobs:
             os: ubuntu-latest
             test_image: alpine:latest
             distro: Alpine Linux
-          
+
           # Linux i686
           - target: i686-unknown-linux-musl
             os: ubuntu-latest
@@ -252,7 +252,7 @@ jobs:
             os: ubuntu-latest
             test_image: i386/alpine:latest
             distro: Alpine Linux i386
-          
+
           # Linux ARM64
           - target: aarch64-unknown-linux-musl
             os: ubuntu-latest
@@ -264,7 +264,7 @@ jobs:
             test_image: alpine:latest
             distro: Alpine Linux ARM64
             platform: linux/arm64
-          
+
           # Linux ARMv7
           - target: armv7-unknown-linux-musleabihf
             os: ubuntu-latest
@@ -276,19 +276,19 @@ jobs:
             test_image: arm32v7/alpine:latest
             distro: Alpine Linux ARMv7
             platform: linux/arm/v7
-          
+
           # Linux ARM
           - target: arm-unknown-linux-musleabihf
             os: ubuntu-latest
             test_image: arm32v6/alpine:latest
             distro: Alpine Linux ARM v6
             platform: linux/arm/v6
-          
+
           # macOS Intel
           - target: x86_64-apple-darwin
             os: macos-15-intel  # Intel runner
             distro: macOS 15 Intel
-          
+
           # macOS Apple Silicon (native ARM + x86_64 under Rosetta)
           - target: x86_64-apple-darwin
             os: macos-15  # ARM runner, runs x86_64 via Rosetta 2
@@ -296,7 +296,7 @@ jobs:
           - target: aarch64-apple-darwin
             os: macos-15  # ARM runner
             distro: macOS 15 ARM
-          
+
           # Windows MSVC
           - target: x86_64-pc-windows-msvc
             os: windows-2022
@@ -304,25 +304,25 @@ jobs:
           - target: i686-pc-windows-msvc
             os: windows-2022
             distro: Windows Server 2022 32-bit
-          
+
           # Windows GNU
           - target: x86_64-pc-windows-gnu
             os: windows-2022
             distro: Windows Server 2022 (GNU)
-    
+
     steps:
       - name: Download artifacts
         uses: actions/download-artifact@v8
         with:
           name: artifacts-${{ matrix.target }}
           path: artifacts
-      
+
       - name: Set up QEMU for ARM emulation (Linux only)
         if: runner.os == 'Linux' && matrix.platform != ''
         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
         with:
           platforms: ${{ matrix.platform }}
-      
+
       - name: Extract and test binary (Linux in Docker)
         if: runner.os == 'Linux'
         run: |
@@ -330,11 +330,11 @@ jobs:
           if ! [[ "${VERSION}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             VERSION="v9.9.9"
           fi
-          
+
           TARBALL="artifacts/cfn-teleport-${{ matrix.target }}-${VERSION}.tar.gz"
           tar -xzf "${TARBALL}"
           chmod +x cfn-teleport
-          
+
           echo "Testing binary in ${{ matrix.distro }}..."
           docker run --rm \
             ${{ matrix.platform && format('--platform {0}', matrix.platform) || '' }} \
@@ -345,23 +345,23 @@ jobs:
               echo "=== Testing cfn-teleport ==="
               echo "Distribution: ${{ matrix.distro }}"
               echo ""
-              
+
               echo "1. Version check:"
               /usr/local/bin/cfn-teleport --version
-              
+
               echo ""
               echo "2. Help output:"
               /usr/local/bin/cfn-teleport --help > /tmp/help.txt
               head -10 /tmp/help.txt
-              
+
               echo ""
               echo "3. Binary information:"
               file /usr/local/bin/cfn-teleport 2>/dev/null || echo "file command not available"
-              
+
               echo ""
               echo "✅ All tests passed for ${{ matrix.distro }}"
             '
-      
+
       - name: Extract and test binary (macOS)
         if: runner.os == 'macOS'
         run: |
@@ -369,28 +369,28 @@ jobs:
           if ! [[ "${VERSION}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             VERSION="v9.9.9"
           fi
-          
+
           hdiutil attach "artifacts/cfn-teleport-${{ matrix.target }}-${VERSION}.dmg"
           cp "/Volumes/cfn-teleport/cfn-teleport" ./cfn-teleport
           hdiutil detach "/Volumes/cfn-teleport"
           chmod +x cfn-teleport
-          
+
           echo "=== Testing cfn-teleport on ${{ matrix.distro }} ==="
-          
+
           echo "1. Version check:"
           ./cfn-teleport --version
-          
+
           echo ""
           echo "2. Help output:"
           ./cfn-teleport --help | head -10
-          
+
           echo ""
           echo "3. Binary information:"
           file cfn-teleport
-          
+
           echo ""
           echo "✅ All tests passed for ${{ matrix.distro }}"
-      
+
       - name: Extract and test binary (Windows)
         if: runner.os == 'Windows'
         shell: bash
@@ -399,19 +399,19 @@ jobs:
           if ! [[ "${VERSION}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             VERSION="v9.9.9"
           fi
-          
+
           BINARY="artifacts/cfn-teleport-${{ matrix.target }}-${VERSION}.exe"
           chmod +x "${BINARY}"
-          
+
           echo "=== Testing cfn-teleport on ${{ matrix.distro }} ==="
-          
+
           echo "1. Version check:"
           "${BINARY}" --version
-          
+
           echo ""
           echo "2. Help output:"
           "${BINARY}" --help | head -10
-          
+
           echo ""
           echo "✅ All tests passed for ${{ matrix.distro }}"
 
@@ -624,21 +624,21 @@ jobs:
 
           echo "####################"
           echo "##### Validating PKGBUILD #####"
-          
+
           # Install namcap for validation
           pacman -S --noconfirm --needed namcap
-          
+
           # Run namcap validation
           namcap PKGBUILD
           namcap_exit=$?
-          
+
           if [ $namcap_exit -ne 0 ]; then
             echo "ERROR: namcap validation failed with exit code $namcap_exit"
             echo "This indicates potential issues with the PKGBUILD."
             echo "Review the warnings above before proceeding."
             exit 1
           fi
-          
+
           # Verify sources are accessible (only for real releases, not test runs)
           if [[ -n "${TAG}" ]]; then
             echo "##### Verifying sources are downloadable #####"
@@ -646,7 +646,7 @@ jobs:
             runuser -l foo -c "cd $PWD; makepkg --verifysource"
             verify_exit=$?
             chown -R root:root .
-            
+
             if [ $verify_exit -ne 0 ]; then
               echo "ERROR: Source verification failed with exit code $verify_exit"
               echo "One or more source files could not be downloaded or verified."
@@ -655,7 +655,7 @@ jobs:
           else
             echo "##### Skipping source verification for test run (v9.9.9 artifacts don't exist) #####"
           fi
-          
+
           echo "##### Validation passed #####"
           echo "####################"
           git status
@@ -740,14 +740,14 @@ jobs:
           echo "Validating artifacts..."
           ARTIFACT_COUNT=$(find artifacts -type f | wc -l)
           echo "Found $ARTIFACT_COUNT artifacts"
-          
+
           if [ "$ARTIFACT_COUNT" != "10" ]; then
             echo "ERROR: Expected 10 artifacts, found $ARTIFACT_COUNT"
             echo "Listing found artifacts:"
             find artifacts -type f
             exit 1
           fi
-          
+
           echo "✅ Artifact count validated"
           echo "Artifacts:"
           ls -lh artifacts/
@@ -758,19 +758,19 @@ jobs:
           cd artifacts
           sha256sum cfn-teleport-* | sort > ../SHA256SUMS.txt
           cd ..
-          
+
           # Validate checksum file
           if [ ! -s SHA256SUMS.txt ]; then
             echo "ERROR: SHA256SUMS.txt is empty"
             exit 1
           fi
-          
+
           LINE_COUNT=$(wc -l < SHA256SUMS.txt)
           if [ "$LINE_COUNT" != "10" ]; then
             echo "ERROR: Expected 10 lines in SHA256SUMS.txt, found $LINE_COUNT"
             exit 1
           fi
-          
+
           echo "✅ SHA256SUMS.txt generated successfully"
           echo "Content:"
           cat SHA256SUMS.txt
@@ -778,22 +778,22 @@ jobs:
       - name: Import GPG key
         run: |
           echo "Importing GPG key F111A9BDD62F384A..."
-          
+
           # Check if GPG_PRIVATE_KEY is empty
           if [ -z "$GPG_PRIVATE_KEY" ]; then
             echo "ERROR: GPG_PRIVATE_KEY secret is not set or empty"
             exit 1
           fi
-          
+
           # Use printf to avoid newline issues with echo
           printf '%s' "$GPG_PRIVATE_KEY" | gpg --batch --import
-          
+
           # Verify key was imported
           if ! gpg --list-secret-keys F111A9BDD62F384A > /dev/null 2>&1; then
             echo "ERROR: Failed to import GPG key F111A9BDD62F384A"
             exit 1
           fi
-          
+
           echo "✅ GPG key imported successfully"
         env:
           GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
@@ -801,19 +801,19 @@ jobs:
       - name: Sign SHA256SUMS.txt
         run: |
           echo "Signing SHA256SUMS.txt..."
-          
+
           # Use --passphrase-fd 0 to read passphrase from stdin (more secure)
           printf '%s' "$GPG_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback \
               --passphrase-fd 0 \
               --local-user F111A9BDD62F384A \
               --detach-sign --armor SHA256SUMS.txt
-          
+
           # Verify signature file was created
           if [ ! -f SHA256SUMS.txt.asc ]; then
             echo "ERROR: Signature file SHA256SUMS.txt.asc was not created"
             exit 1
           fi
-          
+
           echo "✅ Signature created successfully"
           echo "Signature file:"
           ls -lh SHA256SUMS.txt.asc
@@ -827,7 +827,7 @@ jobs:
             echo "ERROR: Signature verification failed"
             exit 1
           fi
-          
+
           echo "✅ Signature verified successfully"
 
       - name: Upload to draft release
