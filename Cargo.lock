@@ -176,9 +176,9 @@ dependencies = [
 
 [[package]]
 name = "aws-sdk-cloudformation"
-version = "1.143.0"
+version = "1.144.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "371a9e6809c82ecdae81376d8909cf683831db924d28dc540f41de9fa118bef8"
+checksum = "a558c589ac8d424a0db79994183c879b8590e4419388fcff7fadbb622ccbaa30"
 dependencies = [
  "arc-swap",
  "aws-credential-types",
