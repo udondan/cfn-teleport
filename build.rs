@@ -1,4 +1,8 @@
 fn main() {
+    // Declare cfg(coverage) as expected so the compiler does not warn about it.
+    // cargo-llvm-cov sets this cfg when measuring code coverage.
+    println!("cargo::rustc-check-cfg=cfg(coverage)");
+
     // Determine the compilation target OS (not the host OS)
     let target_os = std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
 

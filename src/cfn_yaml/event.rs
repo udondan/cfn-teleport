@@ -147,7 +147,7 @@ impl Debug for Anchor {
 
 #[cfg(test)]
 mod tests {
-    use super::{Event, Scalar};
+    use super::{convert_event, Event, Scalar};
     use crate::cfn_yaml::parser::Parser;
     use std::borrow::Cow;
 
@@ -213,5 +213,30 @@ mod tests {
         owned.next().unwrap();
         let (event, _) = owned.next().unwrap();
         assert!(matches!(event, Event::Scalar(Scalar { repr: None, .. })));
+    }
+
+    #[test]
+    #[should_panic(expected = "not implemented")]
+    fn panics_on_unknown_event_type() {
+        // YAML_NO_EVENT is not handled by convert_event; it hits the _ => unimplemented!() arm.
+        unsafe {
+            let mut sys_event: unsafe_libyaml::yaml_event_t = std::mem::zeroed();
+            sys_event.type_ = unsafe_libyaml::YAML_NO_EVENT;
+            convert_event(&sys_event, &Cow::Borrowed(b""));
+        }
+    }
+
+    #[test]
+    #[should_panic(expected = "internal error")]
+    fn panics_on_any_scalar_style() {
+        // YAML_ANY_SCALAR_STYLE is never produced by the parser; it hits the unreachable!() arm.
+        unsafe {
+            let mut sys_event: unsafe_libyaml::yaml_event_t = std::mem::zeroed();
+            sys_event.type_ = unsafe_libyaml::YAML_SCALAR_EVENT;
+            sys_event.data.scalar.value = b"\0".as_ptr() as *mut u8;
+            sys_event.data.scalar.length = 0;
+            sys_event.data.scalar.style = unsafe_libyaml::YAML_ANY_SCALAR_STYLE;
+            convert_event(&sys_event, &Cow::Borrowed(b""));
+        }
     }
 }
