@@ -460,7 +460,8 @@ jobs:
               - Cargo.lock
               - build.rs
               - .cargo/**
-              - Makefile
+              - mise.toml
+              - scripts/**
               - codecov.yml
               - .github/workflows/test.yml
 
@@ -1525,6 +1526,10 @@ jobs:
         with:
           persist-credentials: false
 
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        with:
+          install: false
+
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         with:
@@ -1534,6 +1539,10 @@ jobs:
       - name: Verify stack formats and resources match original templates
         id: check
         working-directory: test/cloudformation
+        env:
+          # The verify-formats task only needs the AWS CLI and jq, both present
+          # on the runner; don't let mise install the [tools] this job skips.
+          MISE_TASK_RUN_AUTO_INSTALL: "false"
         run: |
           echo "=========================================="
           echo "Installing yq for YAML template parsing"
@@ -1616,7 +1625,7 @@ jobs:
           echo "=========================================="
           echo "Verifying stack template formats"
           echo "=========================================="
-          make verify-formats
+          mise run verify-formats
 
           echo ""
           echo "=========================================="
@@ -1736,6 +1745,10 @@ jobs:
         with:
           persist-credentials: false
 
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        with:
+          install: false
+
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         with:
@@ -1743,11 +1756,15 @@ jobs:
           aws-region: ${{ secrets.AWS_REGION }}
 
       - name: Clean up any remaining tagged resources
+        env:
+          # The test-clean-all task only needs the AWS CLI, present on the
+          # runner; don't let mise install the [tools] this job skips.
+          MISE_TASK_RUN_AUTO_INSTALL: "false"
         run: |
           echo "=========================================="
           echo "Cleaning up any remaining test resources"
           echo "=========================================="
-          make test-clean-all
+          mise run test-clean-all
 
   # Lints the workflows.
   actions:

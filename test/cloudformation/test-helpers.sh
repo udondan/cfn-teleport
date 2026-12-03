@@ -70,17 +70,15 @@ run_cfn_teleport() {
   return $exit_code
 }
 
-# Check drift using Makefile target
+# Check drift with the check-drift script
 # Usage: check_drift "StackName" "yes|no" "TemplatePath"
 check_drift() {
   local stack="$1"
   local expect="$2"
   local template="$3"
-  cd test/cloudformation
-  make check-drift STACK="$stack" EXPECT="$expect" TEMPLATE="$template"
-  local result=$?
-  cd ../..
-  return $result
+  local helpers_dir
+  helpers_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  "${helpers_dir}/scripts/check-drift.sh" "$stack" "$expect" "$template"
 }
 
 # Verify stack resources match original template
