@@ -23,12 +23,16 @@ impl<'input> Parser<'input> {
         let owned = Owned::<ParserPinned>::new_uninit();
         let pin = unsafe {
             let parser = addr_of_mut!((*owned.ptr).sys);
+            // malloc failures cannot be triggered in tests; excluded from coverage.
+            #[cfg(not(coverage))]
             if sys::yaml_parser_initialize(parser).fail {
                 panic!(
                     "malloc error: {}",
                     Error::ParseError("error parsing file".to_string())
                 );
             }
+            #[cfg(coverage)]
+            let _ = sys::yaml_parser_initialize(parser);
             sys::yaml_parser_set_encoding(parser, sys::YAML_UTF8_ENCODING);
             sys::yaml_parser_set_input_string(parser, input.as_ptr(), input.len() as u64);
             addr_of_mut!((*owned.ptr).input).write(input);

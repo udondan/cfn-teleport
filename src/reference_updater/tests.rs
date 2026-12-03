@@ -603,3 +603,25 @@ fn test_update_template_references_unusual_shapes() {
     assert_eq!(result["Resources"]["S"]["DependsOn"], "Other");
     assert_eq!(result["Resources"]["T"]["DependsOn"], 1);
 }
+
+#[test]
+fn test_find_all_references_outputs_only_pseudo_params() {
+    // Outputs section exists but only references pseudo-parameters;
+    // refs_in_outputs stays empty so the insert is not reached.
+    let template = json!({
+        "Resources": {
+            "MyBucket": {"Type": "AWS::S3::Bucket"}
+        },
+        "Outputs": {
+            "Region": {
+                "Value": {"Ref": "AWS::Region"}
+            },
+            "AccountId": {
+                "Value": {"Ref": "AWS::AccountId"}
+            }
+        }
+    });
+
+    let references = find_all_references(&template);
+    assert!(!references.contains_key("Outputs"));
+}

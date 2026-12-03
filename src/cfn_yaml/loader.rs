@@ -307,6 +307,57 @@ mod tests {
     }
 
     #[test]
+    #[should_panic(expected = "internal error")]
+    fn panics_when_sequence_end_finds_non_list_on_stack() {
+        let mut loader = Loader::new();
+        let loc = Location::new(0, 0);
+        loader.stack.push(MarkedValue::Null(loc));
+        loader.last_container_index.push(0);
+        loader.handle_sequence_end();
+    }
+
+    #[test]
+    fn handle_sequence_end_with_bad_value_map() {
+        // Covers the BadValue arm in handle_sequence_end when the containing map is BadValue.
+        let mut loader = Loader::new();
+        let loc = Location::new(0, 0);
+        loader
+            .stack
+            .push(MarkedValue::BadValue("bad".to_string(), loc.clone()));
+        loader.stack.push(MarkedValue::List(vec![], loc.clone()));
+        loader.last_container_index.push(1);
+        loader
+            .func_support_index
+            .push((0, ("Fn::Join".to_string(), loc)));
+        loader.handle_sequence_end();
+    }
+
+    #[test]
+    #[should_panic(expected = "internal error")]
+    fn panics_when_func_sequence_end_finds_non_map_non_bad_value() {
+        // Covers the _ => unreachable!() arm in handle_sequence_end's func_support path.
+        let mut loader = Loader::new();
+        let loc = Location::new(0, 0);
+        loader.stack.push(MarkedValue::Null(loc.clone()));
+        loader.stack.push(MarkedValue::List(vec![], loc.clone()));
+        loader.last_container_index.push(1);
+        loader
+            .func_support_index
+            .push((0, ("Fn::Join".to_string(), loc)));
+        loader.handle_sequence_end();
+    }
+
+    #[test]
+    #[should_panic(expected = "internal error")]
+    fn panics_when_mapping_end_finds_non_map_on_stack() {
+        let mut loader = Loader::new();
+        let loc = Location::new(0, 0);
+        loader.stack.push(MarkedValue::Null(loc));
+        loader.last_container_index.push(0);
+        loader.handle_mapping_end().unwrap();
+    }
+
+    #[test]
     fn treats_invalid_utf8_scalar_as_empty_string() {
         let mut loader = Loader::new();
         let scalar = Scalar {

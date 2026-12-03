@@ -1487,3 +1487,41 @@ fn test_validate_args_unreadable_files() {
         assert_eq!(message.contains(expected), !readable);
     }
 }
+
+#[test]
+fn test_write_template_to_file_create_error() {
+    // Trigger the File::create error path by writing to a nonexistent directory.
+    let path = std::path::Path::new("/nonexistent-dir-xyz/template.json");
+    let template = Template::new(json!({"Resources": {}}), TemplateFormat::Json);
+    let err = write_template_to_file(&template, path).unwrap_err();
+    assert!(err.to_string().contains("Failed to create file"));
+}
+
+#[test]
+fn test_read_template_from_file_invalid_utf8() {
+    // Trigger the read_to_string error path with a file that has non-UTF-8 bytes.
+    let mut file = tempfile::NamedTempFile::new().unwrap();
+    std::io::Write::write_all(&mut file, b"\xff\xfe invalid utf8").unwrap();
+    let err = read_template_from_file(file.path()).unwrap_err();
+    assert!(err.to_string().contains("Failed to read file"));
+}
+
+#[test]
+fn test_rename_resources_with_nonexistent_key() {
+    // The else branch of if let Some(resource) = resources.remove(old_id)
+    // fires when old_id is not in the template's Resources.
+    let template = json!({
+        "Resources": {
+            "ExistingBucket": {"Type": "AWS::S3::Bucket"}
+        }
+    });
+    let mut id_mapping = HashMap::new();
+    id_mapping.insert("NonExistent".to_string(), "NewName".to_string());
+    let result = rename_resources(template.clone(), &id_mapping);
+    // Template unchanged — no resource to rename.
+    assert_eq!(
+        result["Resources"]["ExistingBucket"]["Type"],
+        "AWS::S3::Bucket"
+    );
+    assert!(result["Resources"].get("NewName").is_none());
+}

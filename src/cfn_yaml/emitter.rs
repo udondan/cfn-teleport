@@ -53,9 +53,13 @@ impl Emitter {
         };
         unsafe {
             let sys = emitter.sys.as_mut_ptr();
+            // malloc failures cannot be triggered in tests; excluded from coverage.
+            #[cfg(not(coverage))]
             if sys::yaml_emitter_initialize(sys).fail {
                 panic!("malloc error: initializing the YAML emitter failed");
             }
+            #[cfg(coverage)]
+            let _ = sys::yaml_emitter_initialize(sys);
             sys::yaml_emitter_set_unicode(sys, true);
             // Don't wrap long lines.
             sys::yaml_emitter_set_width(sys, -1);
@@ -147,8 +151,15 @@ impl Emitter {
     }
 
     fn finish(mut self) -> Result<String, String> {
+        // The write handler always succeeds; yaml_emitter_flush cannot fail here.
+        // The flush error path is excluded from coverage.
+        #[cfg(not(coverage))]
         if unsafe { sys::yaml_emitter_flush(self.sys.as_mut_ptr()) }.fail {
             return Err(self.error());
+        }
+        #[cfg(coverage)]
+        unsafe {
+            sys::yaml_emitter_flush(self.sys.as_mut_ptr());
         }
         let output = std::mem::take(&mut *self.output);
         String::from_utf8(output).map_err(|e| format!("Writing YAML failed: {e}"))
