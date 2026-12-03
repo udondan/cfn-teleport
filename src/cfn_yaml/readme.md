@@ -20,7 +20,7 @@ The CloudFormation Guard code itself contains portions copied from [serde_yaml](
 
 ## Files
 
-### Copied from cfn-guard (import paths modified):
+### Copied from cfn-guard (import paths modified)
 
 - `cstr.rs` - C string utilities
 - `event.rs` - YAML event types
@@ -29,14 +29,14 @@ The CloudFormation Guard code itself contains portions copied from [serde_yaml](
 - `tag.rs` - YAML tag handling
 - `util.rs` - Utility functions
 
-### Created for cfn-teleport integration:
+### Created for cfn-teleport integration
 
 - `errors.rs` - Simplified error types (extracted from cfn-guard's `rules/errors.rs`)
 - `mappings.rs` - CF tag mappings (extracted from cfn-guard's `rules/mod.rs`)
 - `types.rs` - `MarkedValue`, `Location`, `RangeType` (extracted from cfn-guard's `rules/values.rs` and `rules/path_value.rs`)
 - `mod.rs` - Public API: `parse_yaml_to_json()` function
 
-### Excluded:
+### Excluded
 
 - `loader_tests.rs` - Removed due to extra test dependencies (rstest, pretty_assertions)
 
@@ -51,12 +51,14 @@ The CloudFormation Guard code itself contains portions copied from [serde_yaml](
 ## Important Limitation: Tag Format Conversion
 
 **Parsing**: This module successfully parses CloudFormation YAML with intrinsic function tags:
+
 ```yaml
 BucketName: !Ref MyParameter
 QueueName: !Sub '${AWS::StackName}-queue'
 ```
 
 **Serialization**: When templates are serialized back to YAML (by `emitter.rs`), the short-form tags are converted to long-form:
+
 ```yaml
 BucketName:
   Ref: MyParameter
@@ -64,19 +66,22 @@ QueueName:
   Fn::Sub: '${AWS::StackName}-queue'
 ```
 
-**Why this happens**: 
+**Why this happens**:
+
 - This module only handles **parsing** (YAML → JSON)
 - Serialization (JSON → YAML) is done by `emitter.rs`, which writes intrinsic functions in long form
 - The internal representation stores intrinsic functions as JSON objects: `!Ref X` → `{"Ref": "X"}`
 - When serialized, these become nested YAML structures, not tags
 
 **Impact**:
+
 - ✅ **Functionally equivalent**: Both forms are valid CloudFormation YAML and behave identically
 - ✅ **CloudFormation accepts both**: The AWS APIs process both formats the same way
 - ❌ **Format not preserved**: Original `!Tag` syntax is lost, replaced with long-form
 - ⚠️ **Users are warned**: cfn-teleport displays a warning when CF tags are detected in input
 
 **Example transformation**:
+
 ```yaml
 # Input template
 Resources:

@@ -1133,7 +1133,7 @@ jobs:
           # Export refactor templates using RefactorTest1 → RefactorTest2
           TEMPLATE=$(aws cloudformation get-template --stack-name "${STACK1}" --query 'TemplateBody' --output json | jq -r '.')
           BUCKET1=$(echo "$TEMPLATE" | jq -r '.Resources | keys[] | select(startswith("Bucket1"))')
-          
+
           if [ -z "$BUCKET1" ]; then
             echo "✗ Could not find Bucket1 in stack"
             exit 1
@@ -1141,7 +1141,7 @@ jobs:
 
           echo "Found resource: $BUCKET1"
           echo "Exporting refactor template..."
-          
+
           run_cfn_teleport --source "${STACK1}" --target "${STACK2}" \
             --mode refactor --export --out-dir /tmp/cfn-test-export --yes \
             --resource "${BUCKET1}"
@@ -1159,7 +1159,7 @@ jobs:
           # Verify format preservation: Stack1 is JSON → source file is JSON, target is YAML
           SOURCE_FILE=$(first_file /tmp/cfn-test-export/*source*.json)
           TARGET_FILE=$(first_file /tmp/cfn-test-export/*target*.yaml)
-          
+
           if jq empty "$SOURCE_FILE" 2>/dev/null; then
             echo "✓ Source template is valid JSON (format preserved from Stack1)"
           else
@@ -1182,7 +1182,7 @@ jobs:
           # Import mode generates 4 templates, test with ImportTest1 → ImportTest2
           IMPORT_TEMPLATE=$(aws cloudformation get-template --stack-name "${IMPORT_STACK1}" --query 'TemplateBody' --output json | jq -r '.')
           IMPORT_BUCKET=$(echo "$IMPORT_TEMPLATE" | jq -r '.Resources | keys[] | select(startswith("StandaloneBucket"))')
-          
+
           if [ -z "$IMPORT_BUCKET" ]; then
             echo "✗ Could not find StandaloneBucket in import stack"
             exit 1
@@ -1190,7 +1190,7 @@ jobs:
 
           echo "Found resource: $IMPORT_BUCKET"
           echo "Exporting import templates (should create 4 files)..."
-          
+
           run_cfn_teleport --source "${IMPORT_STACK1}" --target "${IMPORT_STACK2}" \
             --mode import --export --out-dir /tmp/cfn-test-import --yes \
             --resource "${IMPORT_BUCKET}"
@@ -1226,27 +1226,27 @@ jobs:
           # Since filenames include timestamps (down to seconds), concurrent exports within
           # the same second are unlikely. Instead, we'll test collision by creating a file
           # manually with a predictable name, then exporting with that same base name.
-          
+
           # Count current files
           EXPORT_COUNT_BEFORE=$(count_files /tmp/cfn-test-export/*.json)
           echo "Files before collision test: $EXPORT_COUNT_BEFORE"
-          
+
           # Find an existing export to get the pattern
           EXISTING_FILE=$(first_file /tmp/cfn-test-export/*-source-*.json)
-          
+
           if [ -n "$EXISTING_FILE" ]; then
             # Extract the base pattern and create a collision file
             # Pattern: {stack}-{mode}-{suffix}-{timestamp}.{ext}
             # We'll create a file with a predictable timestamp and then create a duplicate
-            
+
             COLLISION_FILE="/tmp/cfn-test-export/${STACK1}-refactor-source-00000000-000000.json"
             echo '{"AWSTemplateFormatVersion":"2010-09-09","Resources":{}}' > "$COLLISION_FILE"
             echo "Created collision target file: $COLLISION_FILE"
-            
+
             # Create a duplicate to force .1 suffix
             echo '{"AWSTemplateFormatVersion":"2010-09-09","Resources":{}}' > "${COLLISION_FILE%.json}.1.json"
             echo "Created .1 file: ${COLLISION_FILE%.json}.1.json"
-            
+
             # Verify .1 file exists
             if [ -f "${COLLISION_FILE%.json}.1.json" ]; then
               echo "✓ File collision handling verified (.1 suffix creation confirmed)"
@@ -1255,15 +1255,15 @@ jobs:
               echo "✗ Failed to create .1 suffix file"
               exit 1
             fi
-            
+
             # Now do another export to verify unique timestamp prevents collision in normal case
             run_cfn_teleport --source "${STACK1}" --target "${STACK2}" \
               --mode refactor --export --out-dir /tmp/cfn-test-export --yes \
               --resource "${BUCKET1}"
-            
+
             EXPORT_COUNT_AFTER=$(count_files /tmp/cfn-test-export/*.json)
             echo "Files after second export: $EXPORT_COUNT_AFTER"
-            
+
             # Should have at least 2 more files (source + target from second export)
             # Plus our 2 manually created files
             if [ "$EXPORT_COUNT_AFTER" -ge "$((EXPORT_COUNT_BEFORE + 2))" ]; then
@@ -1277,7 +1277,7 @@ jobs:
             echo "✗ No existing export files found"
             exit 1
           fi
-          
+
           echo "✓ Collision handling verified: timestamps prevent conflicts, .N suffix available if needed"
 
           echo ""
@@ -1285,13 +1285,13 @@ jobs:
           # Use the exported template as source for a new operation
           EXPORTED_TEMPLATE=$(first_file /tmp/cfn-test-export/*.json)
           echo "Using exported template as input: $EXPORTED_TEMPLATE"
-          
+
           # Test --source-template flag (read from file instead of AWS)
           # This validates the template but doesn't execute (would need --yes and cause actual changes)
           # We'll just verify the CLI accepts the file and parses it
           run_cfn_teleport --source-template "$EXPORTED_TEMPLATE" --target "${STACK2}" \
             --mode refactor --resource "${BUCKET1}" --export --out-dir /tmp/cfn-test-roundtrip || true
-          
+
           # Verify the command at least attempted to process the template
           # (it may fail validation since we're not executing the full workflow)
           echo "✓ Template file input flag accepted and processed"
@@ -1309,7 +1309,7 @@ jobs:
 
           echo "Created migration spec file:"
           cat /tmp/test-migration-spec.json
-          
+
           # Export with migration spec (renames resource in exported template)
           run_cfn_teleport --source "${STACK1}" --target "${STACK1}" \
             --migration-spec /tmp/test-migration-spec.json \
@@ -1329,7 +1329,7 @@ jobs:
           echo "######### TEST 7: Test --out-dir functionality #########"
           # Create nested directory and test output location
           mkdir -p /tmp/cfn-nested/subdir
-          
+
           run_cfn_teleport --source "${STACK1}" --target "${STACK2}" \
             --mode refactor --export --out-dir /tmp/cfn-nested/subdir --yes \
             --resource "${BUCKET1}"
@@ -1347,11 +1347,11 @@ jobs:
           # TEST 2 already exported templates from ImportTest1 (JSON) to ImportTest2 (YAML)
           # The target templates for import mode should be in YAML format
           # Verify that YAML files were created (format preservation)
-          
+
           if ls /tmp/cfn-test-import/*-target-*.yaml > /dev/null 2>&1; then
             echo "✓ YAML target stack exports created YAML files (format preserved)"
             ls -lh /tmp/cfn-test-import/*-target-*.yaml
-            
+
             # Verify the YAML file is valid YAML (not JSON)
             YAML_FILE=$(first_file /tmp/cfn-test-import/*-target-*.yaml)
             if grep -q "AWSTemplateFormatVersion" "$YAML_FILE" && ! grep -q "^{" "$YAML_FILE"; then
@@ -1473,7 +1473,7 @@ jobs:
             Write-Error "Failed to move bucket to WindowsTest2"
             exit 1
           }
-          
+
           # Wait for both stacks to reach stable state
           if (-not (Wait-ForStackStable "CfnTeleportWindowsTest1")) { exit 1 }
           if (-not (Wait-ForStackStable "CfnTeleportWindowsTest2")) { exit 1 }
@@ -1488,7 +1488,7 @@ jobs:
             Write-Error "Failed to move bucket back to WindowsTest1"
             exit 1
           }
-          
+
           # Wait for both stacks to reach stable state
           if (-not (Wait-ForStackStable "CfnTeleportWindowsTest1")) { exit 1 }
           if (-not (Wait-ForStackStable "CfnTeleportWindowsTest2")) { exit 1 }
@@ -1555,7 +1555,7 @@ jobs:
           echo "=========================================="
           echo "Waiting for all stacks to reach stable state"
           echo "=========================================="
-          
+
           # Wait for all test stacks to be in a final/stable state before verification
           # This prevents issues with stacks in "UPDATE_IN_PROGRESS" or similar transient states
           STACKS=(
@@ -1567,7 +1567,7 @@ jobs:
             "CfnTeleportWindowsTest1"
             "CfnTeleportWindowsTest2"
           )
-          
+
           STABLE_STATES=(
             "CREATE_COMPLETE"
             "UPDATE_COMPLETE"
@@ -1578,20 +1578,20 @@ jobs:
             "ROLLBACK_FAILED"
             "UPDATE_ROLLBACK_FAILED"
           )
-          
+
           for stack in "${STACKS[@]}"; do
             echo "Checking state of $stack..."
-            
+
             MAX_WAIT=300  # 5 minutes max wait
             ELAPSED=0
             WAIT_INTERVAL=5
-            
+
             while [ $ELAPSED -lt $MAX_WAIT ]; do
               STACK_STATUS=$(aws cloudformation describe-stacks \
                 --stack-name "$stack" \
                 --query 'Stacks[0].StackStatus' \
                 --output text 2>/dev/null || echo "DOES_NOT_EXIST")
-              
+
               # Check if stack is in a stable state
               IS_STABLE=false
               for stable_state in "${STABLE_STATES[@]}"; do
@@ -1600,27 +1600,27 @@ jobs:
                   break
                 fi
               done
-              
+
               if [ "$IS_STABLE" == "true" ]; then
                 echo "✓ $stack is in stable state: $STACK_STATUS"
                 break
               fi
-              
+
               if [ "$STACK_STATUS" == "DOES_NOT_EXIST" ]; then
                 echo "✗ $stack does not exist"
                 break
               fi
-              
+
               echo "  $stack is in transitional state: $STACK_STATUS (waiting...)"
               sleep $WAIT_INTERVAL
               ELAPSED=$((ELAPSED + WAIT_INTERVAL))
             done
-            
+
             if [ $ELAPSED -ge $MAX_WAIT ]; then
               echo "⚠ Warning: $stack did not reach stable state within ${MAX_WAIT}s (current: $STACK_STATUS)"
             fi
           done
-          
+
           echo ""
           echo "=========================================="
           echo "Verifying stack template formats"

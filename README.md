@@ -286,7 +286,7 @@ cfn-teleport \
 
 When template validation or migration fails, cfn-teleport automatically saves templates and error context for debugging:
 
-```
+```text
 ⚠️  Template validation failed. Saving templates for debugging...
 📄 Templates saved to:
    MyStack-error-import-retained-20260228-143022.yaml
@@ -297,6 +297,7 @@ When template validation or migration fails, cfn-teleport automatically saves te
 ```
 
 The error context file includes:
+
 - Error message details
 - Operation type and stack names
 - Resource ID mappings
@@ -305,12 +306,14 @@ The error context file includes:
 ### Security Considerations
 
 **Template Files:**
+
 - Templates may contain sensitive data (parameters, resource configurations)
 - Store templates securely and avoid committing secrets to version control
 - Use `.gitignore` to exclude template export directories or files, for example: `templates/*.yaml`, `templates/*.json`
 - Review templates before sharing to ensure no credentials are exposed
 
 **Migration Spec Files:**
+
 - Migration specs are generally safe to version control (only resource IDs)
 - Review for any resource IDs that might be considered sensitive
 
