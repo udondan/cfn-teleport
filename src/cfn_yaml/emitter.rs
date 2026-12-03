@@ -295,11 +295,16 @@ Resources:
         let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/test/cloudformation");
         for entry in std::fs::read_dir(dir).unwrap() {
             let path = entry.unwrap().path();
+            // Only the templates matter; skip the scripts/ subdirectory and
+            // any other non-template files before reading them.
+            let extension = path.extension().and_then(|e| e.to_str());
+            if !matches!(extension, Some("json") | Some("yaml") | Some("yml")) {
+                continue;
+            }
             let contents = std::fs::read_to_string(&path).unwrap();
-            let value: Value = match path.extension().and_then(|e| e.to_str()) {
+            let value: Value = match extension {
                 Some("json") => serde_json::from_str(&contents).unwrap(),
-                Some("yaml") | Some("yml") => parse_yaml_to_json(&contents).unwrap(),
-                _ => continue,
+                _ => parse_yaml_to_json(&contents).unwrap(),
             };
             assert_eq!(roundtrip(&value), value, "{}", path.display());
         }

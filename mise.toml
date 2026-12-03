@@ -4,3 +4,71 @@ actionlint = "1.7.12"
 # The runner's own shellcheck is older and reports differently. actionlint runs it over every `run:` block.
 shellcheck = "0.11.0"
 zizmor = "1.33.1"
+
+[tasks.build]
+description = "Build the debug binary (cargo build)"
+run = "cargo build"
+
+[tasks.run]
+description = "Run the binary (cargo run)"
+run = "cargo run"
+
+[tasks.release]
+description = "Build the release binary (cargo build --release)"
+run = "cargo build --release"
+
+[tasks.lint]
+description = "Check formatting and run clippy with warnings denied"
+run = [
+  "cargo fmt -- --check",
+  "cargo clippy --all-targets -- -D warnings",
+]
+
+[tasks.demo]
+description = "Build the binary and play the demo"
+depends = ["build"]
+run = "./demo"
+
+[tasks.test-unit]
+description = "Run the local tests that never call AWS (cargo check and cargo test --all)"
+run = [
+  "cargo check",
+  "cargo test --all",
+]
+
+[tasks.test]
+description = "Run the local tests (does not touch AWS)"
+depends = ["test-unit"]
+
+[tasks.test-aws]
+description = "Deploy the CloudFormation test stacks to AWS (needs AWS credentials)"
+depends = ["deploy"]
+
+[tasks.deploy]
+description = "Deploy the CloudFormation test stacks to AWS"
+dir = "test/cloudformation"
+run = "./scripts/deploy.sh"
+
+[tasks.verify-formats]
+description = "Check that each deployed test stack kept its template format"
+dir = "test/cloudformation"
+run = "./scripts/verify-formats.sh"
+
+[tasks.check-drift]
+description = "Compare a deployed stack's resources with its template (env: STACK, EXPECT, TEMPLATE)"
+dir = "test/cloudformation"
+run = './scripts/check-drift.sh "$STACK" "$EXPECT" "$TEMPLATE"'
+
+[tasks.DESTROY]
+description = "Delete all CloudFormation test stacks from AWS"
+dir = "test/cloudformation"
+run = "./scripts/destroy.sh"
+
+[tasks.test-clean-all]
+description = "Delete leftover test-stack resources (buckets, tables, queue, key pairs)"
+run = "./scripts/test-clean-all.sh"
+
+[tasks.test-reset]
+description = "Destroy the test stacks and clean up their leftover resources"
+depends = ["DESTROY"]
+run = "./scripts/test-clean-all.sh"

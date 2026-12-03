@@ -2,12 +2,12 @@
 
 ## Setup
 
-You need a stable Rust toolchain (rustup recommended). CI builds and tests on stable only. For the workflow linters, `mise.toml` pins actionlint, shellcheck and zizmor.
+You need a stable Rust toolchain (rustup recommended). CI builds and tests on stable only. [mise](https://mise.jdx.dev) runs the project's tasks and pins the workflow linters (actionlint, shellcheck and zizmor); `mise tasks` lists every task.
 
 ```sh
-make build     # cargo build
-make release   # cargo build --release
-make lint      # cargo fmt -- --check and cargo clippy --all-targets -- -D warnings
+mise run build     # cargo build
+mise run release   # cargo build --release
+mise run lint      # cargo fmt -- --check and cargo clippy --all-targets -- -D warnings
 ```
 
 CI fails on any clippy warning and on unformatted code. Run `cargo fmt` before you commit.
@@ -20,11 +20,12 @@ The unit tests never call AWS:
 - `tests/cli.rs` runs the built binary against a fake CloudFormation API on localhost (`tiny_http`), in a pseudo terminal for the interactive prompts. It runs on Unix only.
 
 ```sh
+mise run test           # cargo check and cargo test --all (never touches AWS)
 cargo test --all
 cargo test split_ids    # tests whose name contains split_ids
 ```
 
-Do not use `make test` for this: after `cargo check` and `cargo test --all`, it deploys the CloudFormation test stacks to AWS (see below).
+`mise run test` runs only the local tests. The CloudFormation test stacks are deployed by the separate `mise run test-aws` task (see below), so running the local tests never creates AWS resources.
 
 Every line a pull request changes must be covered by tests, as Codecov checks on pull requests. The coverage of the whole project may drop by at most 1 %. CI measures it with [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov). To check it locally:
 
@@ -39,22 +40,23 @@ cargo llvm-cov --all --html   # report in target/llvm-cov/html
 Run these only with an AWS account of your own that you can clean up, never with a production account. The commands use the AWS CLI with the credentials and region of your shell.
 
 ```sh
-cd test/cloudformation
-make deploy          # deploys the test stacks CfnTeleport*Test*
-make verify-formats  # checks that each stack still has its template format
-make DESTROY         # deletes the test stacks
+mise run test-aws         # deploys the test stacks CfnTeleport*Test*
+mise run verify-formats   # checks that each stack still has its template format
+mise run DESTROY          # deletes the test stacks
 ```
 
-Two targets in the root `Makefile` delete resources in the whole account and region, not only in the test stacks:
+`mise run test-aws` deploys every test stack, including the two Windows stacks (`CfnTeleportWindowsTest1`, `CfnTeleportWindowsTest2`), and `mise run DESTROY` deletes them all again.
 
-- `make test-clean-all` deletes every S3 bucket, DynamoDB table, running EC2 instance and security group tagged `ApplicationName=cfn-teleport-test`, the key pair `cfn-teleport-test` and the IAM role `cfn-teleport-test` with its instance profiles.
-- `make test-reset` runs `make DESTROY` and then `make test-clean-all`.
+Two more tasks clean up after a failed run:
+
+- `mise run test-clean-all` deletes the resources the test templates create (S3 buckets, DynamoDB tables, the SQS queue and the EC2 key pairs) by their exact names, for the case a failed run left one behind outside a stack. It does not touch EC2 instances, security groups or IAM roles, which the templates never create.
+- `mise run test-reset` runs `mise run DESTROY` and then `mise run test-clean-all`.
 
 CI runs the AWS tests in its own account, one run at a time. Pull requests from forks get no AWS credentials: they skip the queue and the AWS tests and only run the build jobs, so the required check fails for them.
 
 ## CI
 
-On pull requests, the build and AWS test jobs only run if the pull request changes `src/`, `tests/`, `test/`, `Cargo.toml`, `Cargo.lock`, `build.rs`, `.cargo/`, the `Makefile`, `codecov.yml` or `.github/workflows/test.yml`. When the build or the tests start to depend on another file, add it to the `changes` filter in `test.yml`. CI also builds the Windows binary and checks its metadata, and runs actionlint, zizmor and qlty, which fails on new code smells compared to main.
+On pull requests, the build and AWS test jobs only run if the pull request changes `src/`, `tests/`, `test/`, `Cargo.toml`, `Cargo.lock`, `build.rs`, `.cargo/`, `mise.toml`, `scripts/`, `codecov.yml` or `.github/workflows/test.yml`. When the build or the tests start to depend on another file, add it to the `changes` filter in `test.yml`. CI also builds the Windows binary and checks its metadata, and runs actionlint, zizmor and qlty, which fails on new code smells compared to main.
 
 CodeQL (`.github/workflows/codeql.yml`) runs from the Test workflow, one analysis per language, each only when its `codeql-<language>` filter matches. The `required` job covers it: an analysis fails on an open alert of severity `error` or of security severity high or above. Fix such an alert, or dismiss a false positive on GitHub with its reason (for example "used in tests"): a dismissed alert no longer blocks.
 
