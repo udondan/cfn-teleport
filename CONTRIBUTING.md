@@ -10,7 +10,24 @@ mise run release   # cargo build --release
 mise run lint      # cargo fmt -- --check and cargo clippy --all-targets -- -D warnings
 ```
 
-CI fails on any clippy warning and on unformatted code. Run `cargo fmt` before you commit.
+CI fails on any clippy warning and on unformatted code.
+
+Besides rustup and mise you need [qlty](https://docs.qlty.sh/cli/quickstart) and [jq](https://jqlang.org/download/) for the git hooks. Install the hooks once per clone:
+
+```sh
+mise run hooks
+```
+
+It links every script of `.githooks/` into the hooks directory shared by all worktrees. The hooks run the fast checks of CI before you commit, so findings show up locally. Do not bypass them with `--no-verify`.
+
+`pre-commit` checks:
+
+- `qlty check --all`, the linters of `.qlty/qlty.toml`.
+- `cargo fmt -- --check` and `cargo clippy --all-targets -- -D warnings`, like `mise run lint`. It prefers the stable toolchain of rustup, as CI does.
+- That the change adds no new code smells compared to `origin/main` (`qlty smells --upstream origin/main`).
+- `actionlint` and `zizmor --offline`, in the versions pinned in `mise.toml`, when the commit changes `.github/` or `mise.toml`.
+
+The tests are not part of the hooks, run `mise run test` yourself.
 
 ## Tests
 
