@@ -4,6 +4,8 @@ Instructions for coding agents. `CLAUDE.md` is a symlink to this file.
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before you change anything: its rules for setup, tests and commits apply to agents too.
 
+Run `mise run hooks` before the first commit to install the git hooks, and never bypass them with `--no-verify`. CONTRIBUTING.md lists what they check.
+
 ## Architecture
 
 - `src/main.rs` declares the modules, loads the AWS config (standard retries, 4 attempts) and calls `workflow::run_with`. On an error it prints the message and exits with `process::exit(1)`.

@@ -24,6 +24,20 @@ run = [
   "cargo clippy --all-targets -- -D warnings",
 ]
 
+[tasks.hooks]
+description = "Install the git hooks from .githooks as symlinks"
+# The hooks directory is shared by all worktrees; the links point to the main
+# checkout's copies of the scripts.
+run = """
+hooks="$(git rev-parse --path-format=absolute --git-common-dir)/hooks"
+mkdir -p "$hooks"
+for path in .githooks/*; do
+  hook="$(basename "$path")"
+  ln -sf "../../.githooks/$hook" "$hooks/$hook"
+  echo "installed $hooks/$hook"
+done
+"""
+
 [tasks.demo]
 description = "Build the binary and play the demo"
 depends = ["build"]
