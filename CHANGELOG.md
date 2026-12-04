@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.52.11](https://github.com/udondan/cfn-teleport/compare/v0.52.10...v0.52.11) (2026-12-04)
+
+
+### Dependencies
+
+* **deps:** update rust crate aws-sdk-cloudformation to 1.144.0 ([#1525](https://github.com/udondan/cfn-teleport/issues/1525)) ([4b98fed](https://github.com/udondan/cfn-teleport/commit/4b98fed99802fa4afef2923bc0504eedc99056bd))
+
 ## [0.52.10](https://github.com/udondan/cfn-teleport/compare/v0.52.9...v0.52.10) (2026-11-30)
 
 
