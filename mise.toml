@@ -2,7 +2,7 @@
 # The PR test workflow lints the workflows with these.
 actionlint = "1.7.12"
 # The runner's own shellcheck is older and reports differently. actionlint runs it over every `run:` block.
-shellcheck = "0.11.0"
+shellcheck = "0.12.0"
 zizmor = "1.33.1"
 
 [tasks.build]
