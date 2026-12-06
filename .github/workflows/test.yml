@@ -707,8 +707,8 @@ jobs:
           echo "######### TEST 4b: Verify import mode BLOCKS ParameterTable (parameter dependency) #########"
           # Import mode should block ParameterTable because it depends on parameters
           # and import mode does NOT copy Parameters section between stacks
-          if run_cfn_teleport --source "${STACK1}" --target "${STACK2}" --yes --mode import \
-            --resource "${PARAMETER_TABLE}" 2>&1 | grep -q "Cannot use import mode for resources that depend on stack parameters"; then
+          if grep -q "Cannot use import mode for resources that depend on stack parameters" < <(run_cfn_teleport \
+            --source "${STACK1}" --target "${STACK2}" --yes --mode import --resource "${PARAMETER_TABLE}" 2>&1); then
             echo "✓ Import mode correctly blocked ParameterTable with parameter dependency"
           else
             echo "✗ Import mode should have blocked ParameterTable (depends on parameters)"
@@ -730,7 +730,7 @@ jobs:
           ERROR_OUTPUT=$(run_cfn_teleport --source "${STACK1}" --target "${STACK2}" --yes --mode refactor --resource "${KEY_PAIR}" || true)
           echo "$ERROR_OUTPUT"
 
-          if echo "$ERROR_OUTPUT" | grep -q "Stack Refactor does not support AWS::EC2::KeyPair"; then
+          if grep -q "Stack Refactor does not support AWS::EC2::KeyPair" <<< "$ERROR_OUTPUT"; then
             echo "✓ Refactor mode correctly rejected KeyPair (does not support tag updates after creation)"
           else
             echo "✗ Refactor mode failed but not with expected error (should mention Stack Refactor does not support AWS::EC2::KeyPair)"
@@ -1370,8 +1370,8 @@ jobs:
           echo ""
           echo "######### TEST 9: Verify CLI validation (incompatible flags) #########"
           # Test that --export with --source-template is rejected
-          if run_cfn_teleport --source-template "$EXPORTED_TEMPLATE" --target "${STACK2}" \
-            --mode refactor --export --resource "${BUCKET1}" 2>&1 | grep -qi "cannot use.*--export.*--source-template"; then
+          if grep -qi "cannot use.*--export.*--source-template" < <(run_cfn_teleport \
+            --source-template "$EXPORTED_TEMPLATE" --target "${STACK2}" --mode refactor --export --resource "${BUCKET1}" 2>&1); then
             echo "✓ CLI correctly rejects --export with --source-template"
           else
             echo "✗ CLI should reject --export with --source-template"
@@ -1379,8 +1379,8 @@ jobs:
           fi
 
           # Test that --out-dir without --export is rejected
-          if run_cfn_teleport --source "${STACK1}" --target "${STACK2}" \
-            --mode refactor --out-dir /tmp/test --resource "${BUCKET1}" 2>&1 | grep -qi "cannot use.*--out-dir.*without.*--export"; then
+          if grep -qi "cannot use.*--out-dir.*without.*--export" < <(run_cfn_teleport \
+            --source "${STACK1}" --target "${STACK2}" --mode refactor --out-dir /tmp/test --resource "${BUCKET1}" 2>&1); then
             echo "✓ CLI correctly rejects --out-dir without --export"
           else
             echo "✗ CLI should reject --out-dir without --export"
