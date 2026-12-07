@@ -28,20 +28,20 @@ jobs:
   # release-please creates the GitHub release as a draft (see
   # release-please-config.json). Releases in this repository are immutable
   # once published, so the binaries have to be attached while the release is
-  # still a draft. Draft releases never trigger `release` events, therefore
-  # the publish workflow is called from here instead.
+  # still a draft. Draft releases don't trigger workflows, so the publish
+  # workflow is started here. It runs as a workflow of its own, not a reusable
+  # one: trusted publishing on crates.io checks the name of the workflow that
+  # runs, publish.yml.
   publish:
     needs: release-please
     if: needs.release-please.outputs.release_created == 'true'
-    # The workflow is read from the same commit either way.
-    uses: ./.github/workflows/publish.yml # zizmor: ignore[self-repository]
-    # Everything that writes uses OVERRIDE_TOKEN. id-token is needed for
-    # trusted publishing to crates.io.
+    runs-on: ubuntu-latest
     permissions:
-      contents: read
-      id-token: write
-    with:
-      tag: ${{ needs.release-please.outputs.tag_name }}
-      ref: ${{ needs.release-please.outputs.sha }}
-    # The workflow in this repository needs most of the secrets (publishing tokens, signing key).
-    secrets: inherit # zizmor: ignore[secrets-inherit]
+      actions: write
+    steps:
+      - name: Start publish workflow
+        run: gh workflow run publish.yml --repo "${GITHUB_REPOSITORY}" --ref main -f tag="${TAG}" -f ref="${SHA}"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release-please.outputs.tag_name }}
+          SHA: ${{ needs.release-please.outputs.sha }}

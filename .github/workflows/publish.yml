@@ -7,18 +7,8 @@ name: Publish
 # release-please-config.json). Releases in this repository are immutable once
 # published, so all binaries and checksums are attached while the release is
 # still a draft, and the release is published afterwards. Draft releases never
-# trigger `release` events, therefore release-please.yml calls this workflow.
+# trigger workflows, therefore release-please.yml starts this workflow.
 on:
-  workflow_call:
-    inputs:
-      tag:
-        description: Tag of the draft release to attach the binaries to and publish
-        type: string
-        required: true
-      ref:
-        description: Commit to build
-        type: string
-        required: true
   workflow_dispatch:
     inputs:
       tag:
