@@ -6,30 +6,30 @@
 set -euo pipefail
 
 if ! command -v qlty >/dev/null; then
-    echo "qlty is not installed, see https://docs.qlty.sh/cli/quickstart" >&2
-    exit 1
+	echo "qlty is not installed, see https://docs.qlty.sh/cli/quickstart" >&2
+	exit 1
 fi
 if ! command -v jq >/dev/null; then
-    echo "jq is not installed, see https://jqlang.org/download/" >&2
-    exit 1
+	echo "jq is not installed, see https://jqlang.org/download/" >&2
+	exit 1
 fi
 
 # Like the cargo tasks: the stable toolchain of rustup first, whose rustfmt and
 # clippy are the ones of CI. A packaged toolchain can be older.
 if command -v rustup >/dev/null; then
-    PATH="$(dirname "$(rustup which --toolchain stable cargo)"):$PATH"
+	PATH="$(dirname "$(rustup which --toolchain stable cargo)"):$PATH"
 fi
 if ! command -v cargo >/dev/null; then
-    echo "cargo is not installed, see https://rustup.rs" >&2
-    exit 1
+	echo "cargo is not installed, see https://rustup.rs" >&2
+	exit 1
 fi
 
 qlty check --all
 
 # Same as `mise run lint`, which CI runs in the build job.
 if ! cargo fmt -- --check >/dev/null; then
-    echo "cargo fmt would change files; run cargo fmt" >&2
-    exit 1
+	echo "cargo fmt would change files; run cargo fmt" >&2
+	exit 1
 fi
 cargo clippy --all-targets -- -D warnings
 
@@ -37,19 +37,19 @@ cargo clippy --all-targets -- -D warnings
 upstream=origin/main
 smells=$(qlty smells --upstream "$upstream" --json --quiet 2>/dev/null | jq length)
 if [ "$smells" -gt 0 ]; then
-    qlty smells --upstream "$upstream" --no-snippets
-    echo "qlty found $smells new code smell(s) compared to $upstream" >&2
-    exit 1
+	qlty smells --upstream "$upstream" --no-snippets
+	echo "qlty found $smells new code smell(s) compared to $upstream" >&2
+	exit 1
 fi
 
 # Like CI: actionlint (with shellcheck) and zizmor, in the versions of
 # mise.toml, when the commit changes the workflows. zizmor runs offline here;
 # CI also runs its online audits.
 if git diff --cached --name-only | grep -qE '^\.github/|^mise\.toml$'; then
-    if ! command -v mise >/dev/null; then
-        echo "mise is not installed, see https://mise.jdx.dev" >&2
-        exit 1
-    fi
-    mise exec -- actionlint
-    mise exec -- zizmor --offline --quiet .
+	if ! command -v mise >/dev/null; then
+		echo "mise is not installed, see https://mise.jdx.dev" >&2
+		exit 1
+	fi
+	mise exec -- actionlint
+	mise exec -- zizmor --offline --quiet .
 fi
