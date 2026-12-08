@@ -39,8 +39,10 @@ jobs:
   # one: trusted publishing on crates.io checks the name of the workflow that
   # runs, publish.yml.
   publish:
-    needs: release-please
-    if: needs.release-please.outputs.release_created == 'true'
+    # Waits for the merged release notes, so the release isn't published with the repeated entries.
+    # It still runs when merging them failed: publishing the release matters more than the notes.
+    needs: [release-please, release-notes]
+    if: ${{ !cancelled() && needs.release-please.outputs.release_created == 'true' }}
     runs-on: ubuntu-latest
     permissions:
       actions: write
