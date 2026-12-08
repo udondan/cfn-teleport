@@ -9,6 +9,12 @@ on:
 
 permissions: {}
 
+# The changelog job commits to the branch of the release pull request; two runs at once could
+# overtake each other.
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
 jobs:
   release-please:
     runs-on: ubuntu-latest
@@ -45,3 +51,31 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.release-please.outputs.tag_name }}
           SHA: ${{ needs.release-please.outputs.sha }}
+
+  # Renovate updates the same dependency again and again between two releases, and release-please
+  # lists every update. These jobs merge them into one entry with all pull requests, in the
+  # changelog of the release pull request and in the notes of the release.
+  changelog:
+    needs: release-please
+    if: needs.release-please.outputs.release_created != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - uses: udondan/release-please-dedupe-changelog@413f01c39f381dd55279e2abd401d41583fff2b8 # v1.0.0
+        with:
+          mode: changelog
+          token: ${{ secrets.OVERRIDE_TOKEN }}
+
+  release-notes:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - uses: udondan/release-please-dedupe-changelog@413f01c39f381dd55279e2abd401d41583fff2b8 # v1.0.0
+        with:
+          mode: release
+          tag: ${{ needs.release-please.outputs.tag_name }}
+          token: ${{ secrets.OVERRIDE_TOKEN }}
