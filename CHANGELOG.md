@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.52.11](https://github.com/udondan/cfn-teleport/compare/v0.52.10...v0.52.11) (2026-12-08)
+
+
+### Bug Fixes
+
+* start the publish workflow instead of calling it ([#1535](https://github.com/udondan/cfn-teleport/issues/1535)) ([fb902d9](https://github.com/udondan/cfn-teleport/commit/fb902d9329841061d9716a75adb190030c99c0b7))
+
+
+### Dependencies
+
+* **deps:** update rust crate aws-sdk-cloudformation to 1.144.0 ([#1525](https://github.com/udondan/cfn-teleport/issues/1525)) ([4b98fed](https://github.com/udondan/cfn-teleport/commit/4b98fed99802fa4afef2923bc0504eedc99056bd))
+* **deps:** update rust crate console to 0.16.7 ([#1537](https://github.com/udondan/cfn-teleport/issues/1537)) ([a95b60d](https://github.com/udondan/cfn-teleport/commit/a95b60d58dc9f7941ceeeed7a6ae77c5dbd46361))
+* **deps:** update rust crate serde_json to v1.0.157 [security] ([#1536](https://github.com/udondan/cfn-teleport/issues/1536)) ([3a61635](https://github.com/udondan/cfn-teleport/commit/3a616351a992a2c8d5f923ca285824a38a310e2d))
+
 ## [0.52.10](https://github.com/udondan/cfn-teleport/compare/v0.52.9...v0.52.10) (2026-11-30)
 
 
