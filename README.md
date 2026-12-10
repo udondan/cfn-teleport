@@ -1,4 +1,10 @@
-![cfn-teleport](https://raw.githubusercontent.com/udondan/cfn-teleport/main/docs/banner.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/udondan/cfn-teleport/main/docs/banner-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/udondan/cfn-teleport/main/docs/banner-light.webp">
+  <img alt="cfn-teleport: Move CloudFormation resources between stacks." src="https://raw.githubusercontent.com/udondan/cfn-teleport/main/docs/banner-light.webp">
+</picture>
+
+<!-- markdownlint-configure-file {"MD033": {"allowed_elements": ["picture", "source", "img"]}} -->
 
 [![Release](https://img.shields.io/github/v/release/udondan/cfn-teleport)][latest]
 [![crates.io](https://img.shields.io/badge/crates.io-cfn--teleport-yellowgreen)][crate]
