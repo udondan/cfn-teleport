@@ -1,0 +1,83 @@
+---
+name: release-please
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions: {}
+
+# The changelog job commits to the branch of the release pull request; two runs at once could
+# overtake each other.
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+      sha: ${{ steps.release.outputs.sha }}
+    steps:
+      - id: release
+        uses: googleapis/release-please-action@21a2b05a5faf3c5fea4996318c611f7d506ce848 # v5.0.1
+        with:
+          token: ${{ secrets.OVERRIDE_TOKEN }}
+
+  # release-please creates the GitHub release as a draft (see
+  # release-please-config.json). Releases in this repository are immutable
+  # once published, so the binaries have to be attached while the release is
+  # still a draft. Draft releases don't trigger workflows, so the publish
+  # workflow is started here. It runs as a workflow of its own, not a reusable
+  # one: trusted publishing on crates.io checks the name of the workflow that
+  # runs, publish.yml.
+  publish:
+    # Waits for the merged release notes, so the release isn't published with the repeated entries.
+    # It still runs when merging them failed: publishing the release matters more than the notes.
+    needs: [release-please, release-notes]
+    if: ${{ !cancelled() && needs.release-please.outputs.release_created == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Start publish workflow
+        run: gh workflow run publish.yml --repo "${GITHUB_REPOSITORY}" --ref main -f tag="${TAG}" -f ref="${SHA}"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release-please.outputs.tag_name }}
+          SHA: ${{ needs.release-please.outputs.sha }}
+
+  # Renovate updates the same dependency again and again between two releases, and release-please
+  # lists every update. These jobs merge them into one entry with all pull requests, in the
+  # changelog of the release pull request and in the notes of the release.
+  changelog:
+    needs: release-please
+    if: needs.release-please.outputs.release_created != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - uses: udondan/release-please-dedupe-changelog@413f01c39f381dd55279e2abd401d41583fff2b8 # v1.0.0
+        with:
+          mode: changelog
+          token: ${{ secrets.OVERRIDE_TOKEN }}
+
+  release-notes:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - uses: udondan/release-please-dedupe-changelog@413f01c39f381dd55279e2abd401d41583fff2b8 # v1.0.0
+        with:
+          mode: release
+          tag: ${{ needs.release-please.outputs.tag_name }}
+          token: ${{ secrets.OVERRIDE_TOKEN }}
