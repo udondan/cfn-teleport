@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.52.12](https://github.com/udondan/cfn-teleport/compare/v0.52.11...v0.52.12) (2026-12-12)
+
+
+### Dependencies
+
+* **deps:** build bindgen against syn 3 again to fix the musl release builds ([#1543](https://github.com/udondan/cfn-teleport/issues/1543)) ([449ab81](https://github.com/udondan/cfn-teleport/commit/449ab81b76e4cf1bade57bfa398e9eb1e54abf90))
+* **deps:** update aws-sdk-rust monorepo ([#1556](https://github.com/udondan/cfn-teleport/issues/1556)) ([1bb7f49](https://github.com/udondan/cfn-teleport/commit/1bb7f4915b67d0ebfaacedb8e9d40a4b7f20e943))
+* **deps:** update rust crate console to 0.16.8 ([#1550](https://github.com/udondan/cfn-teleport/issues/1550)) ([57eb60a](https://github.com/udondan/cfn-teleport/commit/57eb60a9ece213f4b62932e19e76bf91dfd65084))
+* **deps:** update rust crate dialoguer to 0.12.1 ([#1551](https://github.com/udondan/cfn-teleport/issues/1551)) ([f7cd61c](https://github.com/udondan/cfn-teleport/commit/f7cd61c9755491a900f38757fd2bf56b3c359892))
+* **deps:** update rust crate serde_json to 1.0.157 ([#1546](https://github.com/udondan/cfn-teleport/issues/1546), [#1548](https://github.com/udondan/cfn-teleport/issues/1548)) ([4fbb7ac](https://github.com/udondan/cfn-teleport/commit/4fbb7acb179bd9e812aedf0a71ff9494e523eefb))
+
 ## [0.52.11](https://github.com/udondan/cfn-teleport/compare/v0.52.10...v0.52.11) (2026-12-08)
 
 
