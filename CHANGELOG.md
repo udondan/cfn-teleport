@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.52.13](https://github.com/udondan/cfn-teleport/compare/v0.52.12...v0.52.13) (2026-12-19)
+
+
+### Dependencies
+
+* **deps:** update aws-sdk-rust monorepo ([#1574](https://github.com/udondan/cfn-teleport/issues/1574)) ([5d46a2a](https://github.com/udondan/cfn-teleport/commit/5d46a2af91cf1e5a62912ec2d59dce5305c42966))
+* **deps:** update rust crate aws-lc-sys to 0.48.0 ([#1568](https://github.com/udondan/cfn-teleport/issues/1568)) ([46c5670](https://github.com/udondan/cfn-teleport/commit/46c5670d154f088f840a890e2a4ce7012b583f30))
+* **deps:** update rust crate indexmap to 2.15.0 ([#1567](https://github.com/udondan/cfn-teleport/issues/1567)) ([00f0e37](https://github.com/udondan/cfn-teleport/commit/00f0e372ba5a61c2e0dff3f803d35a99e7486f19))
+* **deps:** update rust crate tokio to 1.54.2 ([#1563](https://github.com/udondan/cfn-teleport/issues/1563)) ([1e31eb3](https://github.com/udondan/cfn-teleport/commit/1e31eb3a594f6cb88f7c1aad25f1c57b194c4e6f))
+
 ## [0.52.12](https://github.com/udondan/cfn-teleport/compare/v0.52.11...v0.52.12) (2026-12-14)
 
 
