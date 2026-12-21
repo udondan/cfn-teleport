@@ -14,7 +14,7 @@ publish = true
 
 [dependencies]
 aws-config = "1.15.0"
-aws-sdk-cloudformation = { version = "1.147.0", default-features = false, features = ["default-https-client", "rt-tokio"] }
+aws-sdk-cloudformation = { version = "1.148.0", default-features = false, features = ["default-https-client", "rt-tokio"] }
 clap = { version = "4.6.10", features = ["derive"] }
 console = "0.16.8"
 dialoguer = "0.12.1"
