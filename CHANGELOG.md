@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.52.14](https://github.com/udondan/cfn-teleport/compare/v0.52.13...v0.52.14) (2026-12-26)
+
+
+### Dependencies
+
+* **deps:** update rust crate aws-sdk-cloudformation to 1.148.0 ([#1586](https://github.com/udondan/cfn-teleport/issues/1586)) ([cbbe68e](https://github.com/udondan/cfn-teleport/commit/cbbe68e6a2a441d5cbd576b416e67fdff96cdea2))
+* **deps:** update rust crate tokio to 1.55.0 ([#1589](https://github.com/udondan/cfn-teleport/issues/1589)) ([db8f291](https://github.com/udondan/cfn-teleport/commit/db8f29128c40f51c2bb03bfe5974a331979a83af))
+* **deps:** update rust crate uuid to 1.30.0 ([#1593](https://github.com/udondan/cfn-teleport/issues/1593)) ([2c4ffc4](https://github.com/udondan/cfn-teleport/commit/2c4ffc428f92ad050e6c7d4bd2805ecfb33a260c))
+
 ## [0.52.13](https://github.com/udondan/cfn-teleport/compare/v0.52.12...v0.52.13) (2026-12-20)
 
 
