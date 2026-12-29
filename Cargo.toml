@@ -24,7 +24,7 @@ serde_json = "1.0.157"
 spinach = "3.2.0"
 tokio = { version = "1.55.1", features = ["full"] }
 unsafe-libyaml = "0.2.11"
-proc-macro2 = "1.0.107"                               # override indirect dependency
+proc-macro2 = "1.0.108"                               # override indirect dependency
 
 [dependencies.uuid]
 version = "1.30.0"
