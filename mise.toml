@@ -3,7 +3,7 @@
 actionlint = "1.7.12"
 # The runner's own shellcheck is older and reports differently. actionlint runs it over every `run:` block.
 shellcheck = "0.12.0"
-zizmor = "1.33.1"
+zizmor = "1.34.0"
 
 [tasks.build]
 description = "Build the debug binary (cargo build)"
