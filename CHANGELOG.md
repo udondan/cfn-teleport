@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.52.15](https://github.com/udondan/cfn-teleport/compare/v0.52.14...v0.52.15) (2027-01-01)
+
+
+### Dependencies
+
+* **deps:** update aws-sdk-rust monorepo ([#1611](https://github.com/udondan/cfn-teleport/issues/1611)) ([dabfeda](https://github.com/udondan/cfn-teleport/commit/dabfeda6543f370fe9db06c1fc9f54d2ea2b5250))
+* **deps:** update rust crate tokio to 1.55.1 ([#1604](https://github.com/udondan/cfn-teleport/issues/1604)) ([f1f0631](https://github.com/udondan/cfn-teleport/commit/f1f0631db719134ca643ab46b19cffb4f0bd8524))
+
 ## [0.52.14](https://github.com/udondan/cfn-teleport/compare/v0.52.13...v0.52.14) (2026-12-27)
 
 
